@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NatureTube - 1,000 4K Nature Videos & Images</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        nt: {
+                            red: '#E50914',
+                            redHover: '#B20710',
+                            bg: '#141414',
+                            card: '#181818',
+                            cardHover: '#222222',
+                            border: '#2f2f2f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for Netflix-style horizontal rows */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Smooth custom scrollbar for main body */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141414;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E50914;
+        }
+
+        /* Card hover elevation effect */
+        .nt-card {
+            transition: transform 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.28s ease;
+        }
+        @media (hover: hover) {
+            .nt-card:hover {
+                transform: scale(1.06);
+                z-index: 30;
+                box-shadow: 0 18px 35px -10px rgba(0, 0, 0, 0.85);
+            }
+        }
+
+        /* Subtle pulse for live badge */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-dot {
+            animation: pulse-dot 2s infinite;
+        }
+
+        /* Modal entrance */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-nt-bg text-white font-sans antialiased overflow-x-hidden selection:bg-nt-red selection:text-white">
+
+    <!-- ==================== FIXED TOP NAVIGATION BAR ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-to-b from-black/95 via-black/80 to-transparent">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10">
+            <!-- Top Row: Logo, Search, View Switcher, Profile -->
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
+                
+                <!-- Custom NatureTube Logo (YouTube Play + Netflix Wordmark Fusion) -->
+                <a href="#" id="logo-btn" class="flex items-center gap-2 shrink-0 group focus:outline-none">
+                    <div class="w-9 h-7 sm:w-10 sm:h-7 bg-nt-red rounded-lg flex items-center justify-center shadow-lg shadow-red-900/40 group-hover:bg-nt-redHover transition-colors">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white fill-current ml-0.5" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-black tracking-tighter text-white leading-none">
+                        Nature<span class="text-nt-red">Tube</span>
+                    </span>
+                </a>
+
+                <!-- Real-Time Search Bar -->
+                <div class="flex-1 max-w-xl relative">
+                    <div class="relative flex items-center">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-neutral-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            placeholder="Search 1,000 4K nature videos, places, channels..."
+                            class="w-full bg-neutral-900/85 hover:bg-neutral-800/90 focus:bg-neutral-900 text-white placeholder-neutral-400 text-sm rounded-full pl-10 pr-10 py-2 sm:py-2.5 border border-neutral-700/70 focus:border-nt-red focus:ring-2 focus:ring-nt-red/30 outline-none transition-all backdrop-blur-md"
+                        >
+                        <button id="clear-search-btn" class="hidden absolute right-3 text-neutral-400 hover:text-white p-1" aria-label="Clear search">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Mode Toggle & Profile -->
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    <!-- Desktop View Switcher -->
+                    <div class="hidden md:flex items-center bg-neutral-900/90 border border-neutral-700/70 rounded-full p-1 backdrop-blur-md">
+                        <button id="view-rows-btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-nt-red text-white shadow">
+                            Home Rows
+                        </button>
+                        <button id="view-grid-btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-neutral-300 hover:text-white">
+                            Explore 1,000
+                        </button>
+                    </div>
+
+                    <!-- Notification Icon -->
+                    <button id="notif-btn" class="hidden sm:flex relative p-2 rounded-full text-neutral-300 hover:text-white hover:bg-white/10 transition" title="Notifications">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span class="w-2 h-2 bg-nt-red rounded-full absolute top-1.5 right-1.5"></span>
+                    </button>
+
+                    <!-- User Profile Icon -->
+                    <button id="profile-btn" class="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-gradient-to-br from-nt-red to-rose-700 flex items-center justify-center font-bold text-sm shadow-lg ring-1 ring-white/20 hover:ring-white/60 transition" title="Profile">
+                        N
+                    </button>
+                </div>
+            </div>
+
+            <!-- Second Row: Category Filter Pills -->
+            <div class="flex items-center gap-2 pb-3 overflow-x-auto no-scrollbar" id="category-pills">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="min-h-screen pb-20">
+        
+        <!-- FULL-BLEED CINEMATIC HERO BANNER -->
+        <section id="hero-section" class="relative w-full h-[78vh] min-h-[520px] max-h-[860px] flex items-end overflow-hidden bg-neutral-950">
+            <!-- Hero Background Image -->
+            <img 
+                id="hero-img"
+                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85" 
+                alt="Yosemite Valley Dawn"
+                class="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700"
+                onerror="this.onerror=null; this.src=createFallbackSvg('Mountains', 0, 'Yosemite Valley Dawn');"
+            >
+            <!-- Netflix-style Dark Gradient Overlays -->
+            <div class="absolute inset-0 bg-gradient-to-t from-nt-bg via-nt-bg/50 to-black/30"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-nt-bg/95 via-nt-bg/45 to-transparent"></div>
+
+            <!-- Hero Content -->
+            <div class="relative z-10 w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16 lg:pb-20">
+                <div class="max-w-2xl space-y-4">
+                    <!-- Badge -->
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold tracking-wider uppercase">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-nt-red text-white shadow">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse-dot"></span>
+                            Featured 4K Documentary
+                        </span>
+                        <span class="px-2 py-1 rounded bg-white/15 backdrop-blur-md text-neutral-100 border border-white/15">HDR10+</span>
+                        <span class="px-2 py-1 rounded bg-white/15 backdrop-blur-md text-neutral-100 border border-white/15">60 FPS</span>
+                        <span id="hero-rating" class="text-emerald-400 font-extrabold">99% Match</span>
+                    </div>
+
+                    <!-- Title -->
+                    <h1 id="hero-title" class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white drop-shadow-lg leading-[1.08]">
+                        Echoes of Yosemite: Alpine Dawn in 4K
+                    </h1>
+
+                    <!-- Meta Info -->
+                    <div id="hero-meta" class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-neutral-300 font-medium">
+                        <span>TerraVisions 4K</span>
+                        <span>•</span>
+                        <span>1:12:45</span>
+                        <span>•</span>
+                        <span>18.4M views</span>
+                        <span>•</span>
+                        <span>1,000 Curated Scenes</span>
+                    </div>
+
+                    <!-- Description -->
+                    <p id="hero-desc" class="text-sm sm:text-base text-neutral-200/90 leading-relaxed line-clamp-3 max-w-xl">
+                        Journey through misty granite valleys, glowing golden peaks, and crystal alpine lakes captured across all four seasons with cinema-grade aerial drones and spatial nature audio.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button id="hero-play-btn" class="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 rounded-lg bg-nt-red hover:bg-nt-redHover text-white font-bold text-sm sm:text-base shadow-xl shadow-red-900/40 transition transform active:scale-95">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            Play Now
+                        </button>
+                        <button id="hero-info-btn" class="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-lg bg-neutral-500/40 hover:bg-neutral-500/60 text-white font-semibold text-sm sm:text-base backdrop-blur-md border border-white/15 transition transform active:scale-95">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            More Info
+                        </button>
+                        <button id="hero-explore-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-black/50 hover:bg-black/80 text-neutral-200 font-semibold text-sm sm:text-base backdrop-blur-md border border-neutral-600/60 transition md:hidden">
+                            Explore 1,000
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW STATUS & MOBILE SWITCHER BAR -->
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 mt-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <h2 id="view-heading" class="text-lg sm:text-2xl font-bold text-white">Trending Nature Collections</h2>
+                <span id="total-counter-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-neutral-800 text-neutral-300 border border-neutral-700">
+                    1,000 items ready
+                </span>
+            </div>
+
+            <!-- Mobile/Tablet View Switcher & Sort -->
+            <div class="flex items-center flex-wrap gap-2.5">
+                <div class="flex md:hidden items-center bg-neutral-900 border border-neutral-700/70 rounded-full p-1">
+                    <button id="mobile-rows-btn" class="px-3 py-1 rounded-full text-xs font-semibold bg-nt-red text-white">Rows</button>
+                    <button id="mobile-grid-btn" class="px-3 py-1 rounded-full text-xs font-semibold text-neutral-300">Grid (1,000)</button>
+                </div>
+
+                <select id="sort-select" class="bg-neutral-900 border border-neutral-700 text-neutral-200 text-xs sm:text-sm rounded-lg px-3 py-2 outline-none focus:border-nt-red transition">
+                    <option value="featured">Sort: Featured</option>
+                    <option value="views">Sort: Most Viewed</option>
+                    <option value="rating">Sort: Highest Rated</option>
+                    <option value="newest">Sort: Newest Added</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ==================== NETFLIX HORIZONTAL ROWS VIEW ==================== -->
+        <section id="rows-container" class="space-y-10 max-w-[1920px] mx-auto">
+            <!-- Dynamically populated by JS -->
+        </section>
+
+        <!-- ==================== EXPLORE 1,000 GRID VIEW ==================== -->
+        <section id="grid-container" class="hidden max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10">
+            <!-- Results Grid -->
+            <div id="grid-items" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+                <!-- Dynamically populated by JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="empty-state" class="hidden text-center py-24 px-4">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-500">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-1">No matching nature scenes found</h3>
+                <p class="text-neutral-400 text-sm mb-6">Try clearing your search or selecting another category from the 1,000-item library.</p>
+                <button id="reset-filters-btn" class="px-5 py-2.5 rounded-full bg-nt-red hover:bg-nt-redHover text-white font-semibold text-sm transition">
+                    Reset All Filters
+                </button>
+            </div>
+
+            <!-- Pagination & Load More Controls -->
+            <div id="pagination-controls" class="mt-12 flex flex-col items-center gap-5 border-t border-neutral-800/80 pt-8">
+                <div class="text-sm text-neutral-300 font-medium">
+                    Showing <span id="loaded-count" class="text-white font-bold">40</span> / <span id="filtered-total" class="text-white font-bold">1,000</span> nature items
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full max-w-md h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+                    <div id="load-progress-bar" class="h-full bg-nt-red rounded-full transition-all duration-300" style="width: 4%"></div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="load-more-btn" class="px-7 py-3 rounded-full bg-nt-red hover:bg-nt-redHover text-white font-bold text-sm shadow-lg shadow-red-900/30 transition transform active:scale-95">
+                        Load More (+40 Items)
+                    </button>
+                    <button id="load-all-btn" class="px-5 py-3 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-semibold text-sm border border-neutral-700 transition">
+                        Jump to Page
+                    </button>
+                </div>
+
+                <!-- Quick Page Jump Numbers -->
+                <div id="page-jump-bar" class="hidden flex-wrap items-center justify-center gap-1.5 max-w-2xl">
+                    <!-- Populated dynamically (Pages 1 to 25 for 1,000 items @ 40/page) -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-neutral-800/80 bg-black/50 py-10 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-[1920px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+            <div class="flex items-center gap-2">
+                <div class="w-6 h-4 bg-nt-red rounded flex items-center justify-center">
+                    <svg class="w-2.5 h-2.5 text-white fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+                <span class="font-bold text-white text-sm">Nature<span class="text-nt-red">Tube</span></span>
+                <span class="ml-2">• 1,000 Curated 4K Nature Videos & Images</span>
+            </div>
+            <p class="text-center md:text-right">
+                Responsive Netflix-styled YouTube clone with procedural SVG fallback rendering & zero broken images.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== INTERACTIVE VIDEO / IMAGE MODAL PLAYER ==================== -->
+    <div id="player-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+        <div class="modal-animate relative w-full max-w-5xl bg-nt-card rounded-2xl overflow-hidden shadow-2xl border border-neutral-700/80 my-auto max-h-[94vh] flex flex-col">
+            
+            <!-- Close Button -->
+            <button id="modal-close-btn" class="absolute top-3 right-3 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-nt-red text-white flex items-center justify-center border border-white/20 transition" aria-label="Close player">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Scrollable Modal Body -->
+            <div class="overflow-y-auto">
+                <!-- Video / Visual Player Area -->
+                <div class="relative w-full aspect-video bg-black group select-none overflow-hidden">
+                    <img 
+                        id="modal-img" 
+                        src="" 
+                        alt="" 
+                        class="w-full h-full object-cover transition-transform duration-1000"
+                    >
+                    <!-- Simulated Vignette & Controls Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/30"></div>
+
+                    <!-- Center Big Play/Pause Button -->
+                    <button id="modal-big-play" class="absolute inset-0 flex items-center justify-center focus:outline-none">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-nt-red/90 hover:bg-nt-red text-white flex items-center justify-center shadow-2xl shadow-black/80 transition transform group-hover:scale-110">
+                            <svg id="big-play-icon" class="w-8 h-8 sm:w-10 sm:h-10 fill-current ml-1" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="big-pause-icon" class="hidden w-8 h-8 sm:w-10 sm:h-10 fill-current" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- Quality Badge Top Left -->
+                    <div class="absolute top-3 left-3 flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-black/70 text-white text-[11px] font-bold border border-white/15 backdrop-blur">4K UHD</span>
+                        <span id="modal-category-badge" class="px-2 py-0.5 rounded bg-nt-red/90 text-white text-[11px] font-bold">Mountains</span>
+                    </div>
+
+                    <!-- Bottom Player Control Bar -->
+                    <div class="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-6">
+                        <!-- Scrubber Bar -->
+                        <div id="player-scrubber" class="w-full h-1.5 bg-white/25 rounded-full cursor-pointer mb-3 relative group/bar">
+                            <div id="player-progress" class="h-full bg-nt-red rounded-full relative" style="width: 12%">
+                                <span class="w-3.5 h-3.5 rounded-full bg-nt-red border-2 border-white absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 shadow"></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-white text-xs sm:text-sm">
+                            <div class="flex items-center gap-3 sm:gap-4">
+                                <button id="modal-play-toggle" class="hover:text-nt-red transition">
+                                    <svg id="sm-play-icon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    <svg id="sm-pause-icon" class="hidden w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                </button>
+                                <span id="player-time" class="font-mono text-xs text-neutral-200">01:14 / 10:25</span>
+                                <span id="player-status-text" class="hidden sm:inline text-[11px] px-2 py-0.5 rounded bg-white/10 text-neutral-300">Paused</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-neutral-300">
+                                <span class="text-xs font-semibold text-emerald-400" id="modal-match">98% Match</span>
+                                <span class="text-xs px-1.5 py-0.5 border border-neutral-500 rounded">HDR</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details & Related Videos -->
+                <div class="p-4 sm:p-6 space-y-6">
+                    <!-- Title + Actions -->
+                    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-neutral-800 pb-5">
+                        <div class="space-y-2 max-w-2xl">
+                            <h2 id="modal-title" class="text-xl sm:text-2xl font-bold text-white leading-snug"></h2>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-neutral-400">
+                                <span id="modal-views" class="text-neutral-200 font-medium"></span>
+                                <span>•</span>
+                                <span id="modal-duration"></span>
+                                <span>•</span>
+                                <span id="modal-id-badge" class="font-mono text-xs text-neutral-500"></span>
+                            </div>
+                            <div class="flex items-center gap-3 pt-2">
+                                <div id="modal-channel-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-bold text-sm text-white shrink-0"></div>
+                                <div>
+                                    <p id="modal-channel" class="text-sm font-semibold text-white"></p>
+                                    <p id="modal-subscribers" class="text-xs text-neutral-400"></p>
+                                </div>
+                                <button id="subscribe-btn" class="ml-2 px-4 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-xs transition">
+                                    Subscribe
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Like / Share / Save Buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="like-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs sm:text-sm font-semibold border border-neutral-700 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/>
+                                </svg>
+                                <span id="like-count">Like</span>
+                            </button>
+                            <button id="share-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs sm:text-sm font-semibold border border-neutral-700 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                </svg>
+                                Share
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="bg-neutral-900/80 border border-neutral-800 rounded-xl p-4">
+                        <p id="modal-description" class="text-sm text-neutral-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Related Videos -->
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-3">More Like This</h3>
+                        <div id="related-videos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            <!-- Dynamically populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST MESSAGE (No alert()) ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] px-5 py-2.5 rounded-full bg-neutral-900/95 text-white text-sm font-medium border border-neutral-700 shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+        Copied to clipboard
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE (1,000 ITEMS) ==================== -->
+    <script>
+        /* =========================================================
+           1. CONSTANTS, CATEGORIES & CURATED PHOTO POOLS
+           ========================================================= */
+        const CATEGORIES = [
+            'All', 'Mountains', 'Forests', 'Oceans', 'Deserts',
+            'Wildlife', 'Aerial', 'Waterfalls', 'Night Sky', 'Sunrise', 'Arctic'
+        ];
+
+        // Curated high-resolution Unsplash photo IDs grouped by category for crisp visuals
+        const PHOTO_POOL = {
+            Mountains: [
+                'photo-1506744038136-46273834b3fb', 'photo-1464822759023-fed622ff2c3b',
+                'photo-1519681393784-d120267933ba', 'photo-1454496522488-7a8e488e8606',
+                'photo-1486870591958-9b9d0d1dda99', 'photo-1508739773434-c26b3d09e071'
+            ],
+            Forests: [
+                'photo-1441974231531-c6227db76b6e', 'photo-1448375240586-882707db888b',
+                'photo-1511497584788-876760111969', 'photo-1476231682828-37e571bc172f',
+                'photo-1502082553048-f009c37129b9', 'photo-1542273917363-3b1817f69a2d'
+            ],
+            Oceans: [
+                'photo-1507525428034-b723cf961d3e', 'photo-1505118380757-91f5f5632de0',
+                'photo-1439405326854-014607f694d7', 'photo-1518837695005-2083093ee35b',
+                'photo-1468581264429-2548ef9eb732', 'photo-1500375592092-40eb2168fd21'
+            ],
+            Deserts: [
+                'photo-1509316975850-ff9c5deb0cd9', 'photo-1473580044384-7ba9967e16a0',
+                'photo-1547234935-80c7145ec969', 'photo-1504198266287-1659872e6590',
+                'photo-1518638150340-f706e86654de', 'photo-1539650116574-8efeb43e2750'
+            ],
+            Wildlife: [
+                'photo-1474511320723-9a56873867b5', 'photo-1564349683136-77e08dba1ef7',
+                'photo-1546182990-dffeafbe841d', 'photo-1535083783855-76ae62b2554e',
+                'photo-1456926631375-92c8ce872def', 'photo-1504173010664-32509aeebb62'
+            ],
+            Aerial: [
+                'photo-1506748686214-e9df14d4d9d0', 'photo-1470071459604-3b5ec3a7fe05',
+                'photo-1433086966358-54859d0ed716', 'photo-1494500764479-0c8f2919a3d8',
+                'photo-1501785888041-af3ef285b470', 'photo-1472214103451-9374bd1c798e'
+            ],
+            Waterfalls: [
+                'photo-1433086966358-54859d0ed716', 'photo-1546587348-d12660c30c50',
+                'photo-1513836279014-a89f7a76ae86', 'photo-1493246507139-91e8fad9978e',
+                'photo-1508193638397-1c4234db14d8', 'photo-1470770841072-f978cf4d019e'
+            ],
+            'Night Sky': [
+                'photo-1419242902214-272b3f66ee7a', 'photo-1462331940025-496dfbfc7564',
+                'photo-1506318137071-a8e063b4bec0', 'photo-1531366936337-7c912a4589a7',
+                'photo-1444703686981-a3abbc4d4fe3', 'photo-1475274047050-1d0c0975c63e'
+            ],
+            Sunrise: [
+                'photo-1495616811223-4d98c6e9c869', 'photo-1500534623283-312aebe2edc5',
+                'photo-1470252649378-9c29740c9fa8', 'photo-1490730141103-6cac27aaab94',
+                'photo-1504386106331-3e4e71712b38', 'photo-1465146344425-f00d5f5c7807'
+            ],
+            Arctic: [
+                'photo-1483664852095-d6cc6870702d', 'photo-1517783999520-f068d7431a60',
+                'photo-1491002052546-bf38f186af56', 'photo-1516912481808-3406841bd33c',
+                'photo-1478265409131-1f65c88f965c', 'photo-1505832018823-50331d70d237'
+            ]
+        };
+
+        // Procedural SVG gradient palettes for zero-broken-image fallbacks
+        const SVG_PALETTES = {
+            Mountains: ['#0f2027', '#203a43', '#2c5364'],
+            Forests:   ['#092018', '#134e3a', '#1e7145'],
+            Oceans:    ['#001f3f', '#005b96', '#0096c7'],
+            Deserts:   ['#3e1f11', '#9c4221', '#d69e2e'],
+            Wildlife:  ['#1f2419', '#3f4a29', '#737d3d'],
+            Aerial:    ['#141e30', '#243b55', '#4b79a1'],
+            Waterfalls:['#0c2d48', '#145da0', '#2e8bc0'],
+            'Night Sky':['#020617', '#1e1b4b', '#4c1d95'],
+            Sunrise:   ['#2d142c', '#801336', '#ee4540'],
+            Arctic:    ['#0f172a', '#334155', '#64748b']
+        };
+
+        // Title generator pieces to produce 1,000 unique, realistic titles
+        const ADJECTIVES = [
+            'Breathtaking', 'Serene', 'Majestic', 'Untamed', 'Golden', 'Misty', 'Eternal',
+            'Silent', 'Wild', 'Frozen', 'Emerald', 'Infinite', 'Hidden', 'Crimson', 'Vibrant'
+        ];
+        const SUBJECTS = {
+            Mountains:  ['Alpine Peaks', 'Dolomite Ridges', 'Himalayan Pass', 'Glacier Summit', 'Granite Cliffs', 'Rocky Valley'],
+            Forests:    ['Redwood Canopy', 'Bamboo Grove', 'Misty Pine Woods', 'Ancient Rainforest', 'Autumn Birch Trail', 'Mossy Hollow'],
+            Oceans:     ['Coral Reefs', 'Pacific Swells', 'Turquoise Lagoon', 'Deep Blue Abyss', 'Stormy Coastline', 'Tidal Coves'],
+            Deserts:    ['Sahara Dunes', 'Red Canyon Arches', 'Mirage Oasis', 'Starlit Sand Sea', 'Mojave Sunset', 'Wind-Carved Mesa'],
+            Wildlife:   ['Savanna Predators', 'Alpine Wolves', 'Rainforest Birds', 'Coastal Seals', 'Mountain Ibex', 'Wild Mustangs'],
+            Aerial:     ['Fjord Flyover', 'Highland Panorama', 'Coastline Drift', 'River Delta View', 'Cloud Sea Horizon', 'Canyon Flight'],
+            Waterfalls: ['Cascading Mist', 'Thunder Falls', 'Hidden Plunge Pool', 'Jungle Curtain', 'Icebound Cascade', 'Twin Cataracts'],
+            'Night Sky':['Milky Way Core', 'Aurora Borealis', 'Meteor Shower', 'Star Trail Peak', 'Lunar Eclipse', 'Galactic Horizon'],
+            Sunrise:    ['First Light Horizon', 'Dawn Over Fog', 'Amber Ridge Glow', 'Daybreak Reflections', 'Morning Mist', 'Solstice Dawn'],
+            Arctic:     ['Glacial Drift', 'Frozen Tundra', 'Polar Twilight', 'Iceberg Cathedral', 'Snowy Fjord', 'Subzero Silence']
+        };
+        const SUFFIXES = [
+            'in 4K HDR', 'Drone Cinema', 'Ambient Soundscape', 'Time-Lapse',
+            'Relaxing Film', 'Ultra HD Tour', 'Nature Escape', 'Raw 60FPS'
+        ];
+        const CHANNELS = [
+            'TerraVisions 4K', 'EarthPulse Media', 'WildFrame Cinema', 'AeroNature Studio',
+            'Horizon Archive', 'Solstice Films', 'DeepWild Documentaries', 'Apex Scenic',
+            'PureBiome TV', 'Chronicle Earth'
+        ];
+
+        /* =========================================================
+           2. GENERATE EXACTLY 1,000 STRUCTURED NATURE ITEMS
+           ========================================================= */
+        function createFallbackSvg(category, seed, titleText) {
+            const [c1, c2, c3] = SVG_PALETTES[category] || SVG_PALETTES.Mountains;
+            const safeTitle = (titleText || category).slice(0, 34).replace(/[&<>"']/g, '');
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+                    <defs>
+                        <linearGradient id="g${seed}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="55%" stop-color="${c2}"/>
+                            <stop offset="100%" stop-color="${c3}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="450" fill="url(#g${seed})"/>
+                    <circle cx="${160 + (seed * 37) % 480}" cy="${90 + (seed * 19) % 100}" r="58" fill="rgba(255,255,255,0.14)"/>
+                    <path d="M0 320 L180 ${190 + (seed % 50)} L360 300 L560 ${160 + (seed % 70)} L800 290 L800 450 L0 450 Z" fill="rgba(0,0,0,0.34)"/>
+                    <path d="M0 370 L240 ${250 + (seed % 40)} L490 350 L720 ${260 + (seed % 30)} L800 320 L800 450 L0 450 Z" fill="rgba(0,0,0,0.52)"/>
+                    <text x="40" y="405" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="rgba(255,255,255,0.88)">${safeTitle}</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function formatViews(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M views';
+            if (num >= 1000) return Math.round(num / 1000) + 'K views';
+            return num + ' views';
+        }
+
+        function formatDuration(totalSeconds) {
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function generate1000Items() {
+            const list = [];
+            const activeCategories = CATEGORIES.slice(1); // 10 nature categories
+
+            for (let i = 0; i < 1000; i++) {
+                const category = activeCategories[i % activeCategories.length];
+                const adj = ADJECTIVES[(i * 7 + Math.floor(i / 10)) % ADJECTIVES.length];
+                const subjPool = SUBJECTS[category];
+                const subj = subjPool[(i * 3 + Math.floor(i / 13)) % subjPool.length];
+                const suffix = SUFFIXES[(i * 5) % SUFFIXES.length];
+                const title = `${adj} ${subj}: ${suffix} #${i + 1}`;
+                const channel = CHANNELS[(i * 11) % CHANNELS.length];
+
+                // Varied deterministic metrics
+                const rawViews = 12000 + ((i * 179424) % 24500000);
+                const durationSec = 180 + ((i * 313) % 4200);
+                const rating = 88 + ((i * 7) % 12); // 88% to 99% Match
+                const photoIds = PHOTO_POOL[category];
+                const photoId = photoIds[i % photoIds.length];
+
+                // Unsplash high-res URL with unique sig for variety + crisp SVG fallback
+                const imageUrl = `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=800&q=75&sig=${i}`;
+                const fallbackUrl = createFallbackSvg(category, i, title);
+
+                list.push({
+                    id: i + 1,
+                    title,
+                    category,
+                    channel,
+                    subscribers: `${(0.4 + ((i * 17) % 85) / 10).toFixed(1)}M subscribers`,
+                    viewsRaw: rawViews,
+                    viewsText: formatViews(rawViews),
+                    durationSec,
+                    durationText: formatDuration(durationSec),
+                    rating,
+                    likesRaw: 1200 + ((i * 937) % 480000),
+                    imageUrl,
+                    fallbackUrl,
+                    description: `Experience "${title}" filmed in ultra-high-definition 4K HDR. Produced by ${channel}, this ${category.toLowerCase()} showcase brings together natural spatial audio, sweeping aerial cinematography, and tranquil scenery curated for NatureTube's 1,000-item library.`
+                });
+            }
+            return list;
+        }
+
+        const ALL_ITEMS = generate1000Items();
+
+        /* =========================================================
+           3. APP STATE
+           ========================================================= */
+        const PAGE_SIZE = 40;
+        const state = {
+            viewMode: 'rows',        // 'rows' | 'grid'
+            activeCategory: 'All',
+            searchQuery: '',
+            sortBy: 'featured',
+            visibleCount: PAGE_SIZE,
+            currentPage: 1,
+            filteredItems: [...ALL_ITEMS],
+            activeModalItem: null,
+            isPlaying: false,
+            playTimer: null,
+            playProgress: 12,
+            likedIds: new Set(),
+            subscribedChannels: new Set()
+        };
+
+        /* =========================================================
+           4. DOM REFERENCES
+           ========================================================= */
+        const el = {
+            navbar: document.getElementById('navbar'),
+            logoBtn: document.getElementById('logo-btn'),
+            searchInput: document.getElementById('search-input'),
+            clearSearchBtn: document.getElementById('clear-search-btn'),
+            categoryPills: document.getElementById('category-pills'),
+            viewRowsBtn: document.getElementById('view-rows-btn'),
+            viewGridBtn: document.getElementById('view-grid-btn'),
+            mobileRowsBtn: document.getElementById('mobile-rows-btn'),
+            mobileGridBtn: document.getElementById('mobile-grid-btn'),
+            sortSelect: document.getElementById('sort-select'),
+            heroSection: document.getElementById('hero-section'),
+            heroPlayBtn: document.getElementById('hero-play-btn'),
+            heroInfoBtn: document.getElementById('hero-info-btn'),
+            heroExploreBtn: document.getElementById('hero-explore-btn'),
+            viewHeading: document.getElementById('view-heading'),
+            totalCounterBadge: document.getElementById('total-counter-badge'),
+            rowsContainer: document.getElementById('rows-container'),
+            gridContainer: document.getElementById('grid-container'),
+            gridItems: document.getElementById('grid-items'),
+            emptyState: document.getElementById('empty-state'),
+            resetFiltersBtn: document.getElementById('reset-filters-btn'),
+            paginationControls: document.getElementById('pagination-controls'),
+            loadedCount: document.getElementById('loaded-count'),
+            filteredTotal: document.getElementById('filtered-total'),
+            loadProgressBar: document.getElementById('load-progress-bar'),
+            loadMoreBtn: document.getElementById('load-more-btn'),
+            loadAllBtn: document.getElementById('load-all-btn'),
+            pageJumpBar: document.getElementById('page-jump-bar'),
+            modal: document.getElementById('player-modal'),
+            modalCloseBtn: document.getElementById('modal-close-btn'),
+            modalImg: document.getElementById('modal-img'),
+            modalBigPlay: document.getElementById('modal-big-play'),
+            modalPlayToggle: document.getElementById('modal-play-toggle'),
+            bigPlayIcon: document.getElementById('big-play-icon'),
+            bigPauseIcon: document.getElementById('big-pause-icon'),
+            smPlayIcon: document.getElementById('sm-play-icon'),
+            smPauseIcon: document.getElementById('sm-pause-icon'),
+            playerProgress: document.getElementById('player-progress'),
+            playerScrubber: document.getElementById('player-scrubber'),
+            playerTime: document.getElementById('player-time'),
+            playerStatusText: document.getElementById('player-status-text'),
+            modalTitle: document.getElementById('modal-title'),
+            modalViews: document.getElementById('modal-views'),
+            modalDuration: document.getElementById('modal-duration'),
+            modalIdBadge: document.getElementById('modal-id-badge'),
+            modalCategoryBadge: document.getElementById('modal-category-badge'),
+            modalMatch: document.getElementById('modal-match'),
+            modalChannelAvatar: document.getElementById('modal-channel-avatar'),
+            modalChannel: document.getElementById('modal-channel'),
+            modalSubscribers: document.getElementById('modal-subscribers'),
+            subscribeBtn: document.getElementById('subscribe-btn'),
+            likeBtn: document.getElementById('like-btn'),
+            likeCount: document.getElementById('like-count'),
+            shareBtn: document.getElementById('share-btn'),
+            modalDescription: document.getElementById('modal-description'),
+            relatedVideos: document.getElementById('related-videos'),
+            toast: document.getElementById('toast')
+        };
+
+        /* =========================================================
+           5. HELPER & RENDERING FUNCTIONS
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(message) {
+            el.toast.textContent = message;
+            el.toast.classList.remove('opacity-0', 'pointer-events-none');
+            el.toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.remove('opacity-100');
+                el.toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2200);
+        }
+
+        function createCardHTML(item, isRowCard = false) {
+            const widthClass = isRowCard ? 'w-[260px] sm:w-[295px] lg:w-[320px] shrink-0' : 'w-full';
+            return `
+                <article 
+                    class="nt-card ${widthClass} bg-nt-card hover:bg-nt-cardHover rounded-xl overflow-hidden border border-neutral-800/80 cursor-pointer flex flex-col group"
+                    onclick="openModal(${item.id})"
+                >
+                    <div class="relative aspect-video w-full bg-neutral-900 overflow-hidden">
+                        <img 
+                            src="${item.imageUrl}" 
+                            alt="${item.title}"
+                            loading="lazy"
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.onerror=null; this.src='${item.fallbackUrl}';"
+                        >
+                        <!-- Bottom dark gradient for readability -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-80"></div>
+                        
+                        <!-- Duration badge -->
+                        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-white text-[11px] font-semibold font-mono">
+                            ${item.durationText}
+                        </span>
+                        
+                        <!-- 4K & Category pill -->
+                        <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-nt-red/90 text-white text-[10px] font-bold uppercase tracking-wider">
+                            4K
+                        </span>
+                    </div>
+
+                    <div class="p-3.5 flex flex-col flex-1 justify-between gap-2">
+                        <h3 class="text-sm font-semibold text-white line-clamp-2 leading-snug group-hover:text-nt-red transition-colors">
+                            ${item.title}
+                        </h3>
+                        <div class="flex items-center justify-between text-xs text-neutral-400">
+                            <span class="truncate max-w-[60%]">${item.channel}</span>
+                            <span class="text-emerald-400 font-bold">${item.rating}%</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-neutral-500">
+                            <span>${item.viewsText}</span>
+                            <span class="px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">${item.category}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderCategoryPills() {
+            el.categoryPills.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.activeCategory === cat;
+                const activeClasses = 'bg-white text-black font-bold shadow';
+                const idleClasses = 'bg-neutral-800/80 text-neutral-200 hover:bg-neutral-700 hover:text-white border border-neutral-700/60';
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] transition-all backdrop-blur-md ${isActive ? activeClasses : idleClasses}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function applyFilters() {
+            const q = state.searchQuery.trim().toLowerCase();
+            let results = ALL_ITEMS.filter(item => {
+                const matchesCat = state.activeCategory === 'All' || item.category === state.activeCategory;
+                const matchesQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.channel.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q);
+                return matchesCat && matchesQuery;
+            });
+
+            if (state.sortBy === 'views') {
+                results.sort((a, b) => b.viewsRaw - a.viewsRaw);
+            } else if (state.sortBy === 'rating') {
+                results.sort((a, b) => b.rating - a.rating);
+            } else if (state.sortBy === 'newest') {
+                results.sort((a, b) => b.id - a.id);
+            }
+
+            state.filteredItems = results;
+            state.visibleCount = PAGE_SIZE;
+            state.currentPage = 1;
+            el.totalCounterBadge.textContent = `${results.length.toLocaleString()} item${results.length === 1 ? '' : 's'} found`;
+            renderCurrentView();
+        }
+
+        function renderRowsView() {
+            const activeCats = state.activeCategory === 'All'
+                ? CATEGORIES.slice(1)
+                : [state.activeCategory];
+
+            const rowsHtml = activeCats.map(cat => {
+                const catItems = state.filteredItems.filter(i => i.category === cat).slice(0, 18);
+                if (catItems.length === 0) return '';
+                return `
+                    <div class="space-y-3 px-4 sm:px-6 lg:px-10">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base sm:text-xl font-bold text-white flex items-center gap-2">
+                                <span class="w-1 h-5 bg-nt-red rounded-full"></span>
+                                ${cat}
+                                <span class="text-xs font-normal text-neutral-400">(100 in library)</span>
+                            </h3>
+                            <button onclick="openCategoryGrid('${cat}')" class="text-xs sm:text-sm font-semibold text-neutral-400 hover:text-white transition flex items-center gap-1">
+                                Explore all
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="flex gap-4 overflow-x-auto no-scrollbar pb-4 pt-1">
+                            ${catItems.map(item => createCardHTML(item, true)).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            el.rowsContainer.innerHTML = rowsHtml || `
+                <div class="text-center py-20 px-4">
+                    <p class="text-neutral-400 text-base">No videos match your filter. Try resetting filters.</p>
+                    <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-full bg-nt-red text-white text-sm font-semibold">Reset</button>
+                </div>
+            `;
+        }
+
+        function renderGridView() {
+            const total = state.filteredItems.length;
+            if (total === 0) {
+                el.gridItems.innerHTML = '';
+                el.emptyState.classList.remove('hidden');
+                el.paginationControls.classList.add('hidden');
+                return;
+            }
+
+            el.emptyState.classList.add('hidden');
+            el.paginationControls.classList.remove('hidden');
+
+            const slice = state.filteredItems.slice(0, state.visibleCount);
+            el.gridItems.innerHTML = slice.map(item => createCardHTML(item, false)).join('');
+
+            el.loadedCount.textContent = slice.length.toLocaleString();
+            el.filteredTotal.textContent = total.toLocaleString();
+            const pct = Math.min(100, (slice.length / total) * 100);
+            el.loadProgressBar.style.width = `${pct}%`;
+
+            if (slice.length >= total) {
+                el.loadMoreBtn.classList.add('hidden');
+            } else {
+                el.loadMoreBtn.classList.remove('hidden');
+                const remaining = Math.min(PAGE_SIZE, total - slice.length);
+                el.loadMoreBtn.textContent = `Load More (+${remaining} Items)`;
+            }
+
+            // Build quick page jump buttons
+            const totalPages = Math.ceil(total / PAGE_SIZE);
+            let jumpHtml = '';
+            for (let p = 1; p <= totalPages; p++) {
+                const isCurrent = p === Math.ceil(state.visibleCount / PAGE_SIZE);
+                jumpHtml += `
+                    <button 
+                        onclick="jumpToPage(${p})"
+                        class="w-8 h-8 rounded-md text-xs font-semibold transition ${isCurrent ? 'bg-nt-red text-white' : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-300'}"
+                    >${p}</button>
+                `;
+            }
+            el.pageJumpBar.innerHTML = jumpHtml;
+        }
+
+        function renderCurrentView() {
+            const isGrid = state.viewMode === 'grid';
+
+            // Update desktop & mobile button styles
+            el.viewRowsBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${!isGrid ? 'bg-nt-red text-white shadow' : 'text-neutral-300 hover:text-white'}`;
+            el.viewGridBtn.className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${isGrid ? 'bg-nt-red text-white shadow' : 'text-neutral-300 hover:text-white'}`;
+            el.mobileRowsBtn.className = `px-3 py-1 rounded-full text-xs font-semibold ${!isGrid ? 'bg-nt-red text-white' : 'text-neutral-300'}`;
+            el.mobileGridBtn.className = `px-3 py-1 rounded-full text-xs font-semibold ${isGrid ? 'bg-nt-red text-white' : 'text-neutral-300'}`;
+
+            if (isGrid) {
+                el.rowsContainer.classList.add('hidden');
+                el.gridContainer.classList.remove('hidden');
+                el.viewHeading.textContent = state.activeCategory === 'All'
+                    ? 'Explore 1,000 Nature Images & Videos'
+                    : `${state.activeCategory} Collection`;
+                renderGridView();
+            } else {
+                el.gridContainer.classList.add('hidden');
+                el.rowsContainer.classList.remove('hidden');
+                el.viewHeading.textContent = state.activeCategory === 'All'
+                    ? 'Trending Nature Collections'
+                    : `${state.activeCategory} Highlights`;
+                renderRowsView();
+            }
+        }
+
+        /* =========================================================
+           6. INTERACTION HANDLERS
+           ========================================================= */
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            renderCurrentView();
+            if (mode === 'grid') {
+                el.viewHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function selectCategory(cat) {
+            state.activeCategory = cat;
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function openCategoryGrid(cat) {
+            state.activeCategory = cat;
+            state.viewMode = 'grid';
+            renderCategoryPills();
+            applyFilters();
+            el.viewHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetFilters() {
+            state.activeCategory = 'All';
+            state.searchQuery = '';
+            state.sortBy = 'featured';
+            el.searchInput.value = '';
+            el.clearSearchBtn.classList.add('hidden');
+            el.sortSelect.value = 'featured';
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function jumpToPage(pageNum) {
+            const start = (pageNum - 1) * PAGE_SIZE;
+            const slice = state.filteredItems.slice(start, start + PAGE_SIZE);
+            state.visibleCount = Math.min(state.filteredItems.length, start + PAGE_SIZE);
+            el.gridItems.innerHTML = slice.map(item => createCardHTML(item, false)).join('');
+            el.loadedCount.textContent = `${start + 1}–${start + slice.length}`;
+            el.loadProgressBar.style.width = `${Math.min(100, ((start + slice.length) / state.filteredItems.length) * 100)}%`;
+            el.gridContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`Jumped to page ${pageNum}`);
+        }
+
+        /* =========================================================
+           7. MODAL PLAYER LOGIC
+           ========================================================= */
+        function updatePlayUI() {
+            el.bigPlayIcon.classList.toggle('hidden', state.isPlaying);
+            el.bigPauseIcon.classList.toggle('hidden', !state.isPlaying);
+            el.smPlayIcon.classList.toggle('hidden', state.isPlaying);
+            el.smPauseIcon.classList.toggle('hidden', !state.isPlaying);
+            el.playerStatusText.textContent = state.isPlaying ? 'Playing (Simulated 4K)' : 'Paused';
+            if (state.isPlaying) {
+                el.modalImg.classList.add('scale-105');
+            } else {
+                el.modalImg.classList.remove('scale-105');
+            }
+        }
+
+        function togglePlay() {
+            if (!state.activeModalItem) return;
+            state.isPlaying = !state.isPlaying;
+            updatePlayUI();
+
+            clearInterval(state.playTimer);
+            if (state.isPlaying) {
+                state.playTimer = setInterval(() => {
+                    state.playProgress += 0.5;
+                    if (state.playProgress >= 100) state.playProgress = 0;
+                    el.playerProgress.style.width = `${state.playProgress}%`;
+                    const elapsed = Math.floor((state.playProgress / 100) * state.activeModalItem.durationSec);
+                    el.playerTime.textContent = `${formatDuration(elapsed)} / ${state.activeModalItem.durationText}`;
+                }, 400);
+            }
+        }
+
+        function openModal(id) {
+            const item = ALL_ITEMS.find(i => i.id === id);
+            if (!item) return;
+
+            state.activeModalItem = item;
+            state.isPlaying = false;
+            state.playProgress = 12;
+            clearInterval(state.playTimer);
+            updatePlayUI();
+
+            el.modalImg.src = item.imageUrl;
+            el.modalImg.onerror = () => { el.modalImg.src = item.fallbackUrl; };
+            el.modalTitle.textContent = item.title;
+            el.modalViews.textContent = item.viewsText;
+            el.modalDuration.textContent = `Duration: ${item.durationText}`;
+            el.modalIdBadge.textContent = `ID #${item.id} / 1,000`;
+            el.modalCategoryBadge.textContent = item.category;
+            el.modalMatch.textContent = `${item.rating}% Match`;
+            el.modalChannel.textContent = item.channel;
+            el.modalChannelAvatar.textContent = item.channel.charAt(0);
+            el.modalSubscribers.textContent = item.subscribers;
+            el.modalDescription.textContent = item.description;
+            el.playerProgress.style.width = '12%';
+            el.playerTime.textContent = `${formatDuration(Math.floor(item.durationSec * 0.12))} / ${item.durationText}`;
+
+            // Like & Subscribe visual state
+            const isLiked = state.likedIds.has(item.id);
+            el.likeCount.textContent = isLiked ? 'Liked' : `${Math.round(item.likesRaw / 1000)}K`;
+            el.likeBtn.classList.toggle('text-nt-red', isLiked);
+            el.likeBtn.classList.toggle('border-nt-red/60', isLiked);
+
+            const isSub = state.subscribedChannels.has(item.channel);
+            el.subscribeBtn.textContent = isSub ? 'Subscribed ✓' : 'Subscribe';
+            el.subscribeBtn.className = isSub
+                ? 'ml-2 px-4 py-1.5 rounded-full bg-neutral-700 text-white font-bold text-xs transition'
+                : 'ml-2 px-4 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-xs transition';
+
+            // Related Videos
+            const related = ALL_ITEMS
+                .filter(i => i.category === item.category && i.id !== item.id)
+                .slice(0, 3);
+            el.relatedVideos.innerHTML = related.map(r => `
+                <div onclick="openModal(${r.id})" class="flex gap-3 p-2 rounded-xl bg-neutral-900/70 hover:bg-neutral-800 border border-neutral-800 cursor-pointer transition group">
+                    <img src="${r.imageUrl}" onerror="this.onerror=null; this.src='${r.fallbackUrl}';" class="w-28 aspect-video object-cover rounded-lg shrink-0" alt="${r.title}">
+                    <div class="flex flex-col justify-center min-w-0">
+                        <p class="text-xs font-semibold text-white line-clamp-2 group-hover:text-nt-red transition">${r.title}</p>
+                        <p class="text-[11px] text-neutral-400 mt-1 truncate">${r.channel}</p>
+                        <p class="text-[10px] text-neutral-500">${r.viewsText}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            el.modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal() {
+            clearInterval(state.playTimer);
+            state.isPlaying = false;
+            el.modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        /* =========================================================
+           8. EVENT LISTENERS & INITIALIZATION
+           ========================================================= */
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                el.navbar.classList.add('bg-nt-bg/95', 'backdrop-blur-md', 'shadow-lg', 'border-b', 'border-neutral-800/80');
+            } else {
+                el.navbar.classList.remove('bg-nt-bg/95', 'backdrop-blur-md', 'shadow-lg', 'border-b', 'border-neutral-800/80');
+            }
+        });
+
+        el.searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+            if (state.searchQuery.trim().length > 0 && state.viewMode === 'rows') {
+                state.viewMode = 'grid';
+            }
+            applyFilters();
+        });
+
+        el.clearSearchBtn.addEventListener('click', () => {
+            el.searchInput.value = '';
+            state.searchQuery = '';
+            el.clearSearchBtn.classList.add('hidden');
+            applyFilters();
+        });
+
+        el.viewRowsBtn.addEventListener('click', () => setViewMode('rows'));
+        el.viewGridBtn.addEventListener('click', () => setViewMode('grid'));
+        el.mobileRowsBtn.addEventListener('click', () => setViewMode('rows'));
+        el.mobileGridBtn.addEventListener('click', () => setViewMode('grid'));
+        el.heroExploreBtn.addEventListener('click', () => setViewMode('grid'));
+        el.logoBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetFilters();
+            setViewMode('rows');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        el.sortSelect.addEventListener('change', (e) => {
+            state.sortBy = e.target.value;
+            applyFilters();
+        });
+
+        el.resetFiltersBtn.addEventListener('click', resetFilters);
+
+        el.loadMoreBtn.addEventListener('click', () => {
+            state.visibleCount = Math.min(state.filteredItems.length, state.visibleCount + PAGE_SIZE);
+            renderGridView();
+        });
+
+        el.loadAllBtn.addEventListener('click', () => {
+            el.pageJumpBar.classList.toggle('hidden');
+            el.pageJumpBar.classList.toggle('flex');
+        });
+
+        el.heroPlayBtn.addEventListener('click', () => {
+            openModal(1);
+            togglePlay();
+        });
+        el.heroInfoBtn.addEventListener('click', () => openModal(1));
+
+        el.modalCloseBtn.addEventListener('click', closeModal);
+        el.modal.addEventListener('click', (e) => {
+            if (e.target === el.modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !el.modal.classList.contains('hidden')) closeModal();
+        });
+
+        el.modalBigPlay.addEventListener('click', togglePlay);
+        el.modalPlayToggle.addEventListener('click', togglePlay);
+
+        el.playerScrubber.addEventListener('click', (e) => {
+            if (!state.activeModalItem) return;
+            const rect = el.playerScrubber.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            state.playProgress = ratio * 100;
+            el.playerProgress.style.width = `${state.playProgress}%`;
+            const elapsed = Math.floor(ratio * state.activeModalItem.durationSec);
+            el.playerTime.textContent = `${formatDuration(elapsed)} / ${state.activeModalItem.durationText}`;
+        });
+
+        el.likeBtn.addEventListener('click', () => {
+            if (!state.activeModalItem) return;
+            const id = state.activeModalItem.id;
+            if (state.likedIds.has(id)) {
+                state.likedIds.delete(id);
+                el.likeCount.textContent = `${Math.round(state.activeModalItem.likesRaw / 1000)}K`;
+                el.likeBtn.classList.remove('text-nt-red', 'border-nt-red/60');
+            } else {
+                state.likedIds.add(id);
+                el.likeCount.textContent = 'Liked';
+                el.likeBtn.classList.add('text-nt-red', 'border-nt-red/60');
+                showToast('Added to Liked Videos');
+            }
+        });
+
+        el.subscribeBtn.addEventListener('click', () => {
+            if (!state.activeModalItem) return;
+            const ch = state.activeModalItem.channel;
+            if (state.subscribedChannels.has(ch)) {
+                state.subscribedChannels.delete(ch);
+                el.subscribeBtn.textContent = 'Subscribe';
+                el.subscribeBtn.className = 'ml-2 px-4 py-1.5 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-xs transition';
+            } else {
+                state.subscribedChannels.add(ch);
+                el.subscribeBtn.textContent = 'Subscribed ✓';
+                el.subscribeBtn.className = 'ml-2 px-4 py-1.5 rounded-full bg-neutral-700 text-white font-bold text-xs transition';
+                showToast(`Subscribed to ${ch}`);
+            }
+        });
+
+        el.shareBtn.addEventListener('click', () => {
+            if (!state.activeModalItem) return;
+            const dummy = document.createElement('textarea');
+            dummy.value = `NatureTube 4K: ${state.activeModalItem.title}`;
+            document.body.appendChild(dummy);
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast('Video link copied to clipboard!');
+        });
+
+        // Initial Boot
+        window.onload = function () {
+            renderCategoryPills();
+            applyFilters();
+        };
+    </script>
+</body>
+</html>
